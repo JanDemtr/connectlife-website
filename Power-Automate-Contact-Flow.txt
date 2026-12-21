@@ -1,0 +1,57 @@
+POWER AUTOMATE FLOW: ConnectLife Contact Us -> email
+
+1) Trigger: "When an HTTP request is received" (Premium connector)
+   - Who can trigger the flow: Anyone
+   - Request Body JSON Schema: paste the schema below
+   - Save the flow once, then copy the generated "HTTP URL"
+
+2) Action: "Send an email (V2)" (Office 365 Outlook)
+   - To:      jan.demtroeder.gorenje@gmail.com
+   - Subject: ConnectLife Contact – @{triggerBody()?['applianceType']} – @{triggerBody()?['subject']}
+   - Reply To (advanced): @{triggerBody()?['email']}
+   - Body (switch to code view </> and paste):
+     <table border="1" cellpadding="6" style="border-collapse:collapse;font-family:Arial;font-size:14px">
+     <tr><td><b>Name</b></td><td>@{triggerBody()?['name']}</td></tr>
+     <tr><td><b>Surname</b></td><td>@{triggerBody()?['surname']}</td></tr>
+     <tr><td><b>Country</b></td><td>@{triggerBody()?['country']}</td></tr>
+     <tr><td><b>Email address</b></td><td>@{triggerBody()?['email']}</td></tr>
+     <tr><td><b>Appliance type</b></td><td>@{triggerBody()?['applianceType']}</td></tr>
+     <tr><td><b>AUID/SN/Model No.</b></td><td>@{triggerBody()?['auid']}</td></tr>
+     <tr><td><b>Subject</b></td><td>@{triggerBody()?['subject']}</td></tr>
+     <tr><td><b>Message</b></td><td>@{triggerBody()?['message']}</td></tr>
+     <tr><td><b>Submitted at (UTC)</b></td><td>@{triggerBody()?['submittedAt']}</td></tr>
+     </table>
+   - Attachments: click "Switch to input entire array" and enter the expression:
+     triggerBody()?['attachments']
+
+3) Action: "Response" -> Status code 200 (so the website shows "Thank you").
+
+4) Paste the HTTP URL into CONTACT_ENDPOINT in index.html.
+
+Request Body JSON Schema:
+{
+  "type": "object",
+  "properties": {
+    "name": {"type": "string"},
+    "surname": {"type": "string"},
+    "country": {"type": "string"},
+    "email": {"type": "string"},
+    "applianceType": {"type": "string"},
+    "auid": {"type": "string"},
+    "subject": {"type": "string"},
+    "message": {"type": "string"},
+    "submittedAt": {"type": "string"},
+    "source": {"type": "string"},
+    "attachments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Name": {"type": "string"},
+          "ContentBytes": {"type": "string"}
+        }
+      }
+    }
+  },
+  "required": ["name","surname","country","email","applianceType","auid","subject","message"]
+}
